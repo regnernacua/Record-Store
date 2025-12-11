@@ -1,24 +1,18 @@
-import express from 'express';
+import express from 'express'
 import { productsRouter } from './routes/products.js'
+import { authRouter } from './routes/auth.js'
 
 const app = express()
 const PORT = 8000
+
+app.use(express.json())
  
 app.use(express.static('public'))
 
 app.use('/api/products', productsRouter)
-
-/*
-Challenge 2:
-
-- Handle any request to /api/products and pass it to productsRouter.
-
-- Save and reload the mini browser. 
-  You should see the results of the console.logs from productsControllers.js
-
-*/
+app.use('/api/auth', authRouter)
  
-app.listen(PORT, () => {
+app.listen(PORT, () => { 
   console.log(`Server running at http://localhost:${PORT}`)
 }).on('error', (err) => {
   console.error('Failed to start server:', err)
