@@ -18,8 +18,11 @@ export async function getGenres(req, res) {
 
 }
 
-export async function getProducts() {
+export async function getProducts(req, res) {
 
-  console.log('products')
+  const db = await getDBConnection();
+  let query = 'SELECT * FROM products';
 
+  const products = await db.all(query)
+  res.json(products)
 }
