@@ -1,42 +1,54 @@
-import validator from 'validator';
+import validator from 'validator'
+import { getDBConnection } from '../db/db.js'
 
 export async function registerUser(req, res) {
 
-  let { name, email, username, password } = req.body;
+  let { name, email, username, password } = req.body
 
   if (!name || !email || !username || !password) {
-    return res.status(404).json({ error: 'All fields are required.' })
-  } 
 
-  name = name.trim();
-  email = email.trim();
+    return res.status(400).json({ error: 'All fields are required.' })
+
+  }
+
+  name = name.trim()
+  email = email.trim()
   username = username.trim()
 
   if (!/^[a-zA-Z0-9_-]{1,20}$/.test(username)) {
-    return res.status(404).json({ error: 'Username must be 1–20 characters, using letters, numbers, _ or -.' })
+
+    return res.status(400).json(
+      { error: 'Username must be 1–20 characters, using letters, numbers, _ or -.' }
+    )
   }
 
   if (!validator.isEmail(email)) {
-    return res.status(404).json({ error: 'Invalid email format' })
+
+    return res.status(400).json({ error: 'Invalid email format' })
+
   }
 
-  console.log(req.body)
 
-/*
-Challenge:
-1. Validate the incoming user data.
-  - Make sure all fields are present.
-  - Remove any whitespace where appropriate.
-  - Use regex /^[a-zA-Z0-9_-]{1,20}$/ to check the username contains only the allowed characters.
-  - Use the Validator package to check the email format is valid.
+  try {
 
-If fields are not present, the username uses disallowed characters, or the email address is not of a valid format, end the response with a suitable code and send an error object with a suitable message. For example:
-   
-   { error: 'All fields are required.' }
+    const db = await getDBConnection();
 
-  - Test with console.logs.
+    const existing = await db.get('SELECT id FROM users WHERE email = ? OR username = ?' , [email, username])
 
-hint.md for help!
-*/
+    if (existing) {
+      return res.status(400).json({ error: 'Email or username already in use.' })
+    }
+
+    const result = await db.run('INSERT INTO users (name, username, email, password) VALUES (?, ?, ?, ?)', [name, username, email, password])
+
+    res.status(201).json({ message: 'User registered' })
+
+  } catch (err) {
+
+    console.error('Registration error:', err.message);
+    res.status(500).json({ error: 'Registration failed. Please try again.' })
+
+  }
+
 
 }
