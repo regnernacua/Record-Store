@@ -10,19 +10,38 @@ export async function getGenres(req, res) {
     const genres = genreRows.map(row => row.genre)
     res.json(genres)
 
-  } catch (err) {
+  } catch (error) {
 
-    res.status(500).json({error: 'Failed to fetch genres', details: err.message})
+    res.status(500).json({error: 'Failed to fetch genres', details: error.message})
 
   }
-
 }
 
 export async function getProducts(req, res) {
 
-  const db = await getDBConnection();
-  let query = 'SELECT * FROM products';
+  try {
 
-  const products = await db.all(query)
-  res.json(products)
+    const db = await getDBConnection()
+
+    let query = 'SELECT * FROM products'
+    let params = []
+
+    const { genre } = req.query
+
+    if (genre) {
+      query += ' WHERE genre = ?'
+      params.push(genre)
+    }
+ 
+    const products = await db.all(query, params)
+
+    res.json(products)
+
+
+  } catch (error) {
+
+    res.status(500).json({error: 'Failed to fetch products', details: error.message})
+
+  }
+
 }
