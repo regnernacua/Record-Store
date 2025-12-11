@@ -1,4 +1,5 @@
 import validator from 'validator'
+import bcrypt from 'bcryptjs'
 import { getDBConnection } from '../db/db.js'
 
 export async function registerUser(req, res) {
@@ -39,7 +40,9 @@ export async function registerUser(req, res) {
       return res.status(400).json({ error: 'Email or username already in use.' })
     }
 
-    const result = await db.run('INSERT INTO users (name, username, email, password) VALUES (?, ?, ?, ?)', [name, username, email, password])
+    const hashed = await bcrypt.hash(password, 10)
+
+    const result = await db.run('INSERT INTO users (name, username, email, password) VALUES (?, ?, ?, ?)', [name, username, email, hashed])
 
     res.status(201).json({ message: 'User registered' })
 
