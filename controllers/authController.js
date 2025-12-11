@@ -44,6 +44,8 @@ export async function registerUser(req, res) {
 
     const result = await db.run('INSERT INTO users (name, username, email, password) VALUES (?, ?, ?, ?)', [name, username, email, hashed])
 
+    req.session.userId = result.lastID
+
     res.status(201).json({ message: 'User registered' })
 
   } catch (err) {
